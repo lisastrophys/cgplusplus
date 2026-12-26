@@ -1882,8 +1882,11 @@ def selftest():
         traceback.print_exc()
     try:
         core, _, widgets, _ = load_qt()
-        app = widgets.QApplication(['cgplusplus', '-platform', 'offscreen'])   # also loads Qt's plugins
-        print('Qt:', core.qVersion(), 'ok')
+        args = ['cgplusplus']
+        if sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            args += ['-platform', 'offscreen']   # no screen (e.g. a build server)
+        app = widgets.QApplication(args)        # loads Qt's window plugin for this system
+        print('Qt:', core.qVersion(), 'ok, window system:', app.platformName())
         qt_ok = True
         del app
     except ImportError as err:
