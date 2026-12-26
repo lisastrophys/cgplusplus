@@ -80,7 +80,9 @@ print(f'cgplusplus.spec: left out {_before - len(a.binaries) - len(a.datas)} unu
 
 pyz = PYZ(a.pure)
 win_icon = 'assets/cgplusplus.ico' if sys.platform == 'win32' else None
-STRIP = sys.platform.startswith('linux')   # remove debug symbols; on macOS this would break code signing
+# No stripping of debug symbols: older 'strip' tools (as on Ubuntu 22.04) corrupt SciPy's OpenBLAS
+# library, and on macOS it would break code signing. It would only save a few MB.
+STRIP = False
 
 if ONEFILE:
     exe = EXE(pyz, a.scripts, a.binaries, a.datas, name='cgplusplus', icon=win_icon,
